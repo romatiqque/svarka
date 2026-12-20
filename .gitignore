@@ -1,0 +1,12 @@
+# База данных и её WAL-файлы создаются при запуске
+data/
+*.db
+*.db-shm
+*.db-wal
+
+# Служебное
+node_modules/
+.env
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="SVARKA — локальный тодолист с сетками, категориями, стикерами и ASCII-рябью на фоне. Данные хранятся в файле SQLite рядом с приложением.">
+  <meta name="theme-color" content="#212121">
+  <title>SVARKA — тодолист с ASCII-рябью</title>
+  <link rel="icon" href="/logo.png" type="image/png">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <canvas id="ripple" aria-hidden="true"></canvas>
+  <div class="scrim" aria-hidden="true"></div>
+
+  <a class="skip" href="#main">К заданиям</a>
+
+  <div class="app" id="app">
+    <!-- ─────────── Сайдбар ─────────── -->
+    <aside class="side" id="side" aria-label="Навигация">
+      <div class="side__top">
+        <a class="brand" href="#/" aria-label="SVARKA — на главную">
+          <span class="brand__mark" aria-hidden="true">
+            <img src="/logo.png" alt="" width="34" height="34" draggable="false">
+          </span>
+          <span class="brand__name">SVARKA</span>
+          <span class="brand__ver">v1.0</span>
+        </a>
+        <button class="iconbtn side__close" id="sideClose" type="button" aria-label="Закрыть меню">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+
+      <button class="newgrid" id="newGridBtn" type="button">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        <span>Новая сетка</span>
+        <kbd>N</kbd>
+      </button>
+
+      <nav class="side__nav" aria-label="Категории и сетки">
+        <div class="side__label">Категории</div>
+        <ul class="cats" id="catList"></ul>
+        <button class="ghostbtn" id="newCatBtn" type="button">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          <span>Категория</span>
+        </button>
+        <div class="side__label side__label--mt">Все сетки</div>
+        <ul class="gridlist" id="gridList"></ul>
+      </nav>
+
+      <div class="side__foot">
+        <div class="dbcard" id="dbCard" title="Файл базы данных">
+          <span class="dbcard__dot" aria-hidden="true"></span>
+          <div class="dbcard__txt">
+            <b id="dbName">data/svarka.db</b>
+            <span id="dbMeta">SQLite · локально</span>
+          </div>
+        </div>
+        <div class="side__actions">
+          <button class="ghostbtn" id="exportBtn" type="button" title="Скачать резервную копию JSON">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14"/></svg>
+            <span>Экспорт</span>
+          </button>
+          <button class="ghostbtn" id="importBtn" type="button" title="Загрузить резервную копию JSON">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4m0 0L8 8m4-4l4 4M5 19h14"/></svg>
+            <span>Импорт</span>
+          </button>
+          <input type="file" id="importFile" accept="application/json,.json" hidden>
+          <button class="ghostbtn" id="themeBtn" type="button" title="Сменить тему (T)">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg>
+            <span id="themeLabel">Тёмная</span>
+          </button>
+          <button class="ghostbtn" id="settingsBtn" type="button" title="Настройки: акцент, шрифт, фон (S)">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+            <span>Фон</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="side-backdrop" id="sideBackdrop" hidden></div>
+
+    <!-- ─────────── Основная область ─────────── -->
+    <div class="main">
+      <header class="topbar">
+        <button class="iconbtn topbar__menu" id="menuBtn" type="button" aria-label="Открыть меню">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="topbar__title">
+          <span class="topbar__crumb" id="crumb">Все сетки</span>
+        </div>
+        <div class="topbar__right">
+          <div class="ring" id="ring" title="Прогресс">
+            <svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true">
+              <circle cx="18" cy="18" r="14.5" fill="none" stroke="var(--line)" stroke-width="3.2"/>
+              <circle id="ringArc" cx="18" cy="18" r="14.5" fill="none" stroke="var(--accent)" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="91.1" stroke-dashoffset="91.1" transform="rotate(-90 18 18)"/>
+            </svg>
+            <span id="ringPct">0%</span>
+          </div>
+          <span class="topbar__count" id="topCount">0 из 0 готово</span>
+        </div>
+      </header>
+
+      <main class="content" id="main" tabindex="-1">
+        <section class="hero" id="hero" aria-labelledby="heroTitle">
+          <p class="hero__kicker">локальный тодолист</p>
+          <h1 class="hero__title" id="heroTitle">Планы, которые<br><span>не тонут в шуме.</span></h1>
+          <p class="hero__lead">Сетки заданий, категории, стикеры и отметка «готово». Всё лежит в одном файле <code>data/svarka.db</code> рядом с приложением — без аккаунтов и облака.</p>
+          <form class="composer" id="composer" autocomplete="off">
+            <label class="sr" for="composerInput">Новое задание</label>
+            <textarea id="composerInput" rows="1" placeholder="Что нужно сделать? Enter — добавить, Shift+Enter — новая строка" maxlength="400"></textarea>
+            <div class="composer__bar">
+              <div class="composer__opts">
+                <label class="sel">
+                  <span class="sr">Сетка</span>
+                  <select id="composerGrid" title="В какую сетку добавить"></select>
+                </label>
+                <div class="stickpick" id="composerStickers" role="group" aria-label="Стикер"></div>
+              </div>
+              <button class="send" type="submit" aria-label="Добавить задание" title="Добавить (Enter)">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m0 0l-6 6m6-6l6 6"/></svg>
+              </button>
+            </div>
+          </form>
+          <div class="hero__chips" id="heroChips"></div>
+        </section>
+
+        <section class="board" id="board" aria-label="Сетки заданий"></section>
+
+        <footer class="foot">
+          <span>SVARKA v1.0</span>
+          <span class="foot__dot">·</span>
+          <span>данные в <code>data/svarka.db</code></span>
+          <span class="foot__dot">·</span>
+          <span>работает офлайн</span>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- ─────────── Модальные окна ─────────── -->
+  <dialog class="modal" id="gridModal" aria-labelledby="gridModalTitle">
+    <form method="dialog" class="modal__form" id="gridForm">
+      <h2 id="gridModalTitle">Новая сетка</h2>
+      <label class="field">
+        <span>Название</span>
+        <input name="name" type="text" maxlength="80" placeholder="Например, «Запуск недели»" required>
+      </label>
+      <label class="field">
+        <span>Категория</span>
+        <select name="categoryId"></select>
+      </label>
+      <fieldset class="field">
+        <legend>Колонок в сетке</legend>
+        <div class="seg" id="colsSeg">
+          <label><input type="radio" name="columns" value="2"><span>2</span></label>
+          <label><input type="radio" name="columns" value="3" checked><span>3</span></label>
+          <label><input type="radio" name="columns" value="4"><span>4</span></label>
+        </div>
+      </fieldset>
+      <div class="modal__actions">
+        <button class="btn btn--ghost" type="button" data-close>Отмена</button>
+        <button class="btn btn--primary" type="submit" id="gridSubmit">Создать</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="modal modal--sm" id="catModal" aria-labelledby="catModalTitle">
+    <form method="dialog" class="modal__form" id="catForm">
+      <h2 id="catModalTitle">Новая категория</h2>
+      <label class="field">
+        <span>Название</span>
+        <input name="name" type="text" maxlength="40" placeholder="Например, «Работа»" required>
+      </label>
+      <fieldset class="field">
+        <legend>Цвет</legend>
+        <div class="swatches" id="catSwatches"></div>
+      </fieldset>
+      <div class="modal__actions">
+        <button class="btn btn--ghost btn--del" type="button" data-del-cat hidden>Удалить категорию</button>
+        <button class="btn btn--ghost" type="button" data-close>Отмена</button>
+        <button class="btn btn--primary" type="submit" id="catSubmit">Создать</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="modal modal--settings" id="settingsModal" aria-labelledby="settingsTitle">
+    <div class="modal__form">
+      <h2 id="settingsTitle">Оформление</h2>
+
+      <section class="set" aria-labelledby="setAccentTitle">
+        <h3 id="setAccentTitle">Акцентный цвет</h3>
+        <p class="modal__text">Кнопки, прогресс, фокус и активные элементы. Хранится в этом браузере и работает в обеих темах.</p>
+        <div class="inks" id="accentPick" role="group" aria-label="Акцентный цвет"></div>
+        <div class="inkrow">
+          <label class="inkcustom">
+            <span>Свой цвет</span>
+            <input type="color" id="accentCustom" value="#10a37f" aria-label="Свой акцентный цвет">
+          </label>
+          <output class="inkhex" id="accentHex">#10A37F</output>
+          <button class="btn btn--ghost btn--sm" type="button" data-accent-reset>Сбросить</button>
+        </div>
+      </section>
+
+      <section class="set" aria-labelledby="setFontTitle">
+        <h3 id="setFontTitle">Шрифт интерфейса</h3>
+        <p class="modal__text">Готовые пары или свой шрифт: <code>.ttf</code>, <code>.otf</code>, <code>.woff</code>, <code>.woff2</code> до 5 МБ. Файл остаётся в браузере и подключается после перезагрузки.</p>
+        <div class="inks" id="fontPick" role="group" aria-label="Шрифт интерфейса"></div>
+        <div class="fontup">
+          <input type="file" id="fontFile" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" hidden>
+          <button class="btn btn--ghost btn--sm" type="button" id="fontUploadBtn">Загрузить свой шрифт…</button>
+          <span class="inkhex" id="fontHint">до 5 МБ</span>
+        </div>
+        <ul class="fontlist" id="fontList" aria-live="polite"></ul>
+      </section>
+
+      <section class="set" aria-labelledby="setInkTitle">
+        <h3 id="setInkTitle">Фон и рябь</h3>
+        <p class="modal__text">Цвет символов ASCII-ряби на фоне. Настройка хранится в этом браузере и не зависит от темы.</p>
+        <div class="inks" id="inkPick" role="group" aria-label="Цвет ASCII-ряби"></div>
+        <div class="inkrow">
+          <label class="inkcustom">
+            <span>Свой цвет</span>
+            <input type="color" id="inkCustom" value="#82ffd6" aria-label="Свой цвет ряби">
+          </label>
+          <output class="inkhex" id="inkHex">#82FFD6</output>
+          <button class="btn btn--ghost btn--sm" type="button" data-ink-reset>Сбросить</button>
+        </div>
+        <label class="field">
+          <span>Яркость <output id="inkStrengthOut">100%</output></span>
+          <input class="range" type="range" id="inkStrength" min="40" max="150" step="5" value="100">
+        </label>
+        <div class="inkpreview" aria-hidden="true"><span id="inkPreview">.:;+*#%@ ~ .,:;+*#%@ ~ .,:;+*#%@</span></div>
+      </section>
+
+      <div class="modal__actions">
+        <button class="btn btn--primary" type="button" data-close>Готово</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="confirmModal" aria-labelledby="confirmTitle">
+    <form method="dialog" class="modal__form">
+      <h2 id="confirmTitle">Удалить?</h2>
+      <p class="modal__text" id="confirmText"></p>
+      <div class="modal__actions">
+        <button class="btn btn--ghost" value="cancel" type="submit">Отмена</button>
+        <button class="btn btn--danger" value="ok" type="submit" id="confirmOk">Удалить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript">SVARKA нужно включить JavaScript и запустить через <code>node server.js</code>.</div>
+  </noscript>
+
+  <script src="/ripple.js" defer></script>
+  <script src="/app.js" defer></script>
+</body>
+</html>

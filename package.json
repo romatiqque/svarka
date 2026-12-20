@@ -1,0 +1,23 @@
+{
+  "name": "svarka",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SVARKA — локальный тодолист с сетками заданий, категориями, стикерами и ASCII-рябью на фоне. Данные хранятся в SQLite-файле рядом с приложением.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "todo",
+    "todos",
+    "sqlite",
+    "local-first",
+    "ascii",
+    "ripple",
+    "vanilla-js"
+  ]
+}
