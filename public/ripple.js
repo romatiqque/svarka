@@ -21,6 +21,9 @@
   const EPS = 0.018;                    // порог отрисовки
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Авто-режим (отдельная страница-фон /ripple.html): «призрачный курсор» сам водит рябь.
+  const auto = canvas.dataset.auto === '1';
+  const autoPrev = { x: 0, y: 0, ready: false };
 
   let W = 0, H = 0, dpr = 1;
   let cols = 0, rows = 0;
@@ -124,6 +127,21 @@
     const dt = Math.min(50, t - (lastT || t));
     lastT = t;
 
+    // Авто-режим: плавная траектория по всей ширине экрана
+    if (auto) {
+      const tt = t * 0.001;
+      const ax = (0.5 + 0.36 * Math.sin(tt * 0.62) + 0.07 * Math.sin(tt * 1.7)) * W;
+      const ay = (0.5 + 0.34 * Math.cos(tt * 0.47) + 0.07 * Math.sin(tt * 1.3 + 1)) * H;
+      if (!autoPrev.ready) { autoPrev.x = ax; autoPrev.y = ay; autoPrev.ready = true; }
+      const adx = ax - autoPrev.x, ady = ay - autoPrev.y;
+      const adist = Math.hypot(adx, ady);
+      if (adist > 1.2) {
+        splash(ax / CW, ay / CH, Math.min(1.1, 0.24 + adist / 44), 1.9 + Math.min(1.8, adist / 30));
+        autoPrev.x = ax;
+        autoPrev.y = ay;
+      }
+    }
+
     // Курсор: рябь от движения
     if (pointer.active) {
       const dx = pointer.x - pointer.px;
@@ -209,6 +227,16 @@
   }
 
   readInk();
+  if (auto) {
+    // /ripple.html?ink=130,255,214&strength=1.2 — быстрая настройка под запись
+    try {
+      const q = new URLSearchParams(location.search);
+      const qInk = q.get('ink');
+      if (qInk && /^\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*$/.test(qInk)) ink = qInk.replace(/\s+/g, '');
+      const qs = Number(q.get('strength'));
+      if (qs) strength = Math.max(0.3, Math.min(2, qs));
+    } catch {}
+  }
   resize();
   if (reduced) staticFrame(); else start();
 
