@@ -111,7 +111,7 @@ SVARKA.bat       запуск одним кликом в Windows
 
 ## English
 
-**SVARKA** is a todo list that lives entirely on your machine. No accounts, no cloud, no subscriptions: the server and the SQLite database sit in one folder, and the UI opens in your browser.
+**SVARKA** is a free open-source todo list that lives entirely on your machine. No accounts, no cloud, no subscriptions: the server and the SQLite database sit in one folder, and the UI opens in your browser.
 
 Tasks are grouped into **grids** (columns), and grids belong to **categories** with colored labels. Tasks can be marked done, renamed with a double click, tagged with **stickers**, and deleted from a right-click context menu. The background is an interactive **ASCII water ripple** that reacts to your cursor.
 
