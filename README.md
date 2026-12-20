@@ -8,17 +8,7 @@
 
 ![SVARKA — скриншот](docs/screenshot.png)
 
-### Рябь как фон / Ripple as a background
-
-Автономная ASCII-рябь без интерфейса — страница `/ripple.html` (волны и капли двигаются сами, без курсора). Потыкать курсором: **https://romatiqque.github.io/svarka/ripple.html** (после включения GitHub Pages).
-
-Превью (7 секунд, без звука) — на GitHub анимированный GIF проигрывается прямо в README:
-
-![SVARKA — ASCII-рябь](docs/ripple-preview.gif)
-
-Полная запись 1920×1080, 60 fps, без звука: [back-silent.mp4](back-silent.mp4)
-
-Параметры страницы: `/ripple.html?ink=130,255,214&strength=1.2&mark=0` — цвет чернил RGB, сила ряби, `mark=0` убирает подпись внизу.
+Фон приложения — **ASCII-рябь**, которая реагирует на движения мыши. / The background is an **ASCII water ripple** that reacts to your mouse.
 
 ---
 
