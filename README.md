@@ -8,6 +8,16 @@
 
 ![SVARKA — скриншот](docs/screenshot.png)
 
+### Рябь как фон / Ripple as a background
+
+Автономная ASCII-рябь без интерфейса — страница `/ripple.html` (волны и капли двигаются сами, без курсора). Пример записи 1920×1080, без звука:
+
+https://github.com/romatiqque/svarka/raw/main/back-silent.mp4
+
+<video src="https://github.com/romatiqque/svarka/raw/main/back-silent.mp4" controls muted playsinline width="100%"></video>
+
+Параметры страницы: `/ripple.html?ink=130,255,214&strength=1.2&mark=0` — цвет чернил RGB, сила ряби, `mark=0` убирает подпись внизу.
+
 ---
 
 ## Русский
