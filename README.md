@@ -10,6 +10,8 @@
 
 Фон приложения — **ASCII-рябь**, которая реагирует на движения мыши. / The background is an **ASCII water ripple** that reacts to your mouse.
 
+![SVARKA — ASCII-рябь](docs/ripple-preview.gif)
+
 ---
 
 ## Русский
